@@ -290,7 +290,7 @@ const uiM={ath:''};
 function vMsgs(){const A=actives(),last=aid=>{const t=[...S.msgs.filter(m=>m.ath===aid).map(m=>m.ts),...S.wellness.filter(w=>w.ath===aid).map(w=>w.date),...S.events.filter(x=>x.ath===aid).map(x=>x.ts||x.date)].sort().pop()||'';return t};
   const L=[...A].sort((a,b)=>last(b.id).localeCompare(last(a.id)));if(!uiM.ath&&L[0])uiM.ath=L[0].id;const a=ath(uiM.ath);
   return`<div class="hd"><div><h1>Mensajes</h1><p>Chat con cada atleta, con sus wellness, sesiones y novedades en el mismo hilo.</p></div></div>
-  <div class="chatwrap"><div class="card clist">${L.map(x=>`<button class="${x.id===uiM.ath?'on':''}" data-a="mSel" data-id="${x.id}"><b>${esc(x.name)}</b><span class="note">${last(x.id)?fmt(last(x.id).slice(0,10)):'—'}${x.em?'':' · sin mail'}</span></button>`).join('')||'<p class="note">Sin atletas</p>'}</div>
+  <div class="chatwrap"><div class="card clist">${L.map(x=>`<button class="${x.id===uiM.ath?'on':''}" data-a="mSel" data-id="${x.id}"><b>${esc(x.name)}</b><span class="note" style="display:block">${last(x.id)?fmt(last(x.id).slice(0,10)):'—'}${x.em?'':' · sin mail'}</span></button>`).join('')||'<p class="note">Sin atletas</p>'}</div>
   <div class="card">${a?`<h3 style="margin-bottom:8px">${esc(a.name)}</h3>${a.em?thread(a.id,true):'<p class="note">Este atleta no tiene mail cargado, así que todavía no puede usar la app.</p>'}`:''}</div></div>`}
 /* ---------- ATLETAS ---------- */
 function vAth(){const L=[...S.athletes].sort(byName),pend=S.users.filter(u=>u.em&&u.em!==COACH&&!S.athletes.some(a=>a.em===u.em));
@@ -704,7 +704,7 @@ function evForm(t){const lbl=EVT[t];openM('Cargar '+lbl.toLowerCase(),`<div clas
 Object.assign(A,{
  sTab:e=>{su.tab=e.dataset.t;su.open=null;SE=null;su.day=null;sRender();scrollTo(0,0)},
  sOpen:e=>{const s=S.sessions.find(x=>x.id===e.dataset.id);if(!s)return;SE=clone(s);allIt(SE).forEach(i=>(i.vars||[]).forEach(v=>{v.d=v.d||[]}));
-   su.fin=false;if(s.status==='done'){su.sum=s.id;sRender();scrollTo(0,0);return}if(s.date<=today&&!S.wellness.some(w=>w.date===today)){su.wstep=0;WD={date:today};su.after=s.id}else su.open=s.id;sRender();scrollTo(0,0)},
+   su.fin=false;if(s.status==='done'){su.sum=s.id;sRender();scrollTo(0,0);return}if(s.date<=today&&prog(s)===0){su.wstep=0;WD={date:today};su.after=s.id}else su.open=s.id;sRender();scrollTo(0,0)},
  sBack:()=>{su.open=null;SE=null;su.fin=false;sRender()},
  sFinBack:()=>{su.fin=false;sRender()},
  sSumClose:()=>{su.sum=null;su.open=null;SE=null;sRender();scrollTo(0,0)},
