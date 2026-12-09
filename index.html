@@ -150,6 +150,8 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--soft)}
 .kpi small{font-size:16px;color:var(--mute)}
 .vbox{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin-bottom:12px}.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vth{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 8px 3px 3px;cursor:pointer;font-weight:600;white-space:nowrap}.vth img{width:56px;height:36px;object-fit:cover;border-radius:5px;background:#000}
+.vpop{position:fixed;inset:0;background:#000a;z-index:35;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow-y:auto}.vpop .mbox{width:min(720px,100%)}
+.it .vth{flex:none}
 @media(max-width:700px){.chatwrap{grid-template-columns:1fr}.clist{max-height:180px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -319,7 +321,7 @@ const exList=()=>`<datalist id="exlist">${[...S.exercises].sort(byName).map(e=>`
 function planHTML(secs,reg,one){
   return secs.map((s,si)=>`<div class="sec">${one?'':`<div class="row"><input value="${esc(s.name)}" data-p="${si}.name" placeholder="Nombre del bloque" aria-label="Nombre del bloque">
    <button class="ib" data-a="pSecUp" data-i="${si}" title="Subir">↑</button><button class="ib" data-a="pSecDel" data-i="${si}" title="Quitar bloque">✕</button></div>`}
-   ${(s.items||[]).map((it,ii)=>`<div class="it"><div class="row"><input class="exn" list="exlist" value="${esc(it.name)}" data-p="${si}.${ii}.name" placeholder="Ejercicio" aria-label="Ejercicio">
+   ${(s.items||[]).map((it,ii)=>`<div class="it"><div class="row"><input class="exn" list="exlist" value="${esc(it.name)}" data-p="${si}.${ii}.name" placeholder="Ejercicio" aria-label="Ejercicio">${(()=>{const x=exFind(it);return x&&vidInfo(x.video)?`<button class="vth" data-a="pVid" data-id="${x.id}" title="Ver video de ${esc(x.name)}">${thumbOf(x)?`<img src="${esc(thumbOf(x))}" alt="" loading="lazy">`:''}<span>${vidInfo(x.video).embed?'▶ Video':'Buscar'}</span></button>`:''})()}
      <label class="note">Series <input type="number" min="1" max="12" style="width:64px" value="${it.sets}" data-ps="${si}.${ii}"></label>
      <input style="width:110px" value="${esc(it.rest)}" data-p="${si}.${ii}.rest" placeholder="Pausa" aria-label="Pausa">
      <label class="note"><input type="checkbox" ${it.side?'checked':''} data-pc="${si}.${ii}" style="min-height:auto"> c/ lado</label>
@@ -383,7 +385,7 @@ function vLib(){const t=ui.lib.tab,tabs=[['ejercicios','Ejercicios'],['bloques',
   let body='';
   if(t==='ejercicios'){const q=ui.lib.q.toLowerCase(),L=[...S.exercises].sort(byName).filter(e=>(!q||(e.name+' '+(e.type||'')+' '+(e.equip||'')).toLowerCase().includes(q))&&(!ui.lib.cat||e.cat===ui.lib.cat));
     body=`<div class="row" style="margin-bottom:12px"><input type="search" placeholder="Buscar ejercicio" value="${esc(ui.lib.q)}" data-f="libQ" style="flex:1"><select data-f="libCat"><option value="">Todas las categorías</option>${CATS.map(c=>`<option ${c===ui.lib.cat?'selected':''}>${c}</option>`).join('')}</select><button class="btn p" data-a="newEx">Nuevo ejercicio</button></div>
-    <div class="card scroll"><table><thead><tr><th>Nombre</th><th>Categoría</th><th>Tipo / patrón</th><th>Equipamiento</th><th>Video</th></tr></thead><tbody>${L.slice(0,300).map(e=>`<tr class="cl" data-a="editEx" data-id="${e.id}"><td><b>${esc(e.name)}</b></td><td><span class="pill">${esc(e.cat)}</span></td><td>${esc(e.type)}</td><td>${esc(e.equip)}</td><td>${vidInfo(e.video)?`<button class="vth" data-a="exVid" data-id="${e.id}" aria-label="Ver video">${thumbOf(e)?`<img src="${esc(thumbOf(e))}" alt="" loading="lazy">`:''}<span>${vidInfo(e.video).embed?'▶ Ver':'Buscar'}</span></button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Sin ejercicios</td></tr>'}</tbody></table></div><p class="note">${L.length>300?'Mostrando 300 de '+L.length+' ejercicios: usá el buscador o el filtro de categoría.':L.length+' ejercicios'}</p>`}
+    <div class="card scroll"><table><thead><tr><th>Video</th><th>Nombre</th><th>Categoría</th><th>Tipo / patrón</th><th>Equipamiento</th></tr></thead><tbody>${L.slice(0,300).map(e=>`<tr class="cl" data-a="editEx" data-id="${e.id}"><td>${vidInfo(e.video)?`<button class="vth" data-a="exVid" data-id="${e.id}" aria-label="Ver video">${thumbOf(e)?`<img src="${esc(thumbOf(e))}" alt="" loading="lazy">`:''}<span>${vidInfo(e.video).embed?'▶ Ver':'Buscar'}</span></button>`:''}</td><td><b>${esc(e.name)}</b></td><td><span class="pill">${esc(e.cat)}</span></td><td>${esc(e.type)}</td><td>${esc(e.equip)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Sin ejercicios</td></tr>'}</tbody></table></div><p class="note">${L.length>300?'Mostrando 300 de '+L.length+' ejercicios: usá el buscador o el filtro de categoría.':L.length+' ejercicios'}</p>`}
   if(t==='bloques'||t==='rutinas'){const col=t==='bloques'?'blocks':'routines',L=[...S[col]].sort(byName),F=[...new Set(L.map(x=>x.folder||'Sin carpeta'))].sort();
     body=`<div class="row" style="margin-bottom:12px"><button class="btn p" data-a="newTpl" data-k="${col}">${t==='bloques'?'Nuevo bloque':'Nueva rutina'}</button><span class="note">${t==='bloques'?'Un bloque es un grupo de ejercicios con sus series (ej. activación, potencia). Se inserta dentro de rutinas o sesiones.':'Una rutina es una sesión completa armada con bloques. Se asigna a atletas desde el calendario.'}</span></div>
     ${F.map(f=>`<h3 style="margin:14px 0 8px">${esc(f)}</h3><div class="grid">${L.filter(x=>(x.folder||'Sin carpeta')===f).map(x=>{const its=col==='blocks'?(x.items||[]):(x.sections||[]).flatMap(s=>s.items||[]);
@@ -402,6 +404,9 @@ function vidInfo(u){u=String(u||'').trim();let m;
   if(m=u.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/))return{embed:'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0',thumb:'https://img.youtube.com/vi/'+m[1]+'/mqdefault.jpg'};
   if(m=u.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d+)/))return{embed:'https://player.vimeo.com/video/'+m[1],thumb:''};
   if(/^https:\/\//.test(u))return{link:u,search:/youtube\.com\/results/.test(u)};return null}
+const exFind=it=>S.exercises.find(x=>x.id===it.exId)||S.exercises.find(x=>(x.name||'').trim().toLowerCase()===String(it.name||'').trim().toLowerCase());
+function vidPop(x){const d=document.createElement('div');d.className='vpop';d.innerHTML=`<div class="mbox"><div class="mh"><h2>${esc(x.name)}</h2><button class="ib" data-close="1" aria-label="Cerrar">✕</button></div>${vidHTML(x.video)}${x.notes?`<p class="note">${esc(x.notes)}</p>`:''}</div>`;
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.remove()});document.body.appendChild(d)}
 function vidHTML(u){const v=vidInfo(u);if(!v)return'';if(v.embed)return`<div class="vbox"><iframe src="${esc(v.embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
   return`<p><a class="btn" href="${esc(v.link)}" target="_blank" rel="noopener">${v.search?'Buscar video en YouTube':'Abrir video'}</a>${v.search?'<br><span class="note">Este ejercicio todavía no tiene un video elegido. Si encontrás uno, pegá su link de YouTube en el ejercicio y se va a ver acá.</span>':''}</p>`}
 const thumbOf=e=>e?(e.thumb&&/^https:\/\//.test(e.thumb)?e.thumb:(vidInfo(e.video)||{}).thumb||''):'';
@@ -482,6 +487,7 @@ function backup(){openM('Copia de seguridad',`<p class="note" style="margin-top:
 /* ---------- ACCIONES ---------- */
 const A={
  closeM,backup,
+ pVid:e=>{const x=S.exercises.find(z=>z.id===e.dataset.id);if(x)vidPop(x)},
  exVid:e=>{const x=S.exercises.find(z=>z.id===e.dataset.id);if(x)openM(x.name,vidHTML(x.video)+(x.notes?`<p class="note">${esc(x.notes)}</p>`:'')+`<div class="foot"><button class="btn" data-a="editEx" data-id="${x.id}">Editar ejercicio</button></div>`)},
  mSel:e=>{uiM.ath=e.dataset.id;render()},
  logout:async()=>{if(await ask('¿Cerrar sesión?','Cerrar sesión'))auth.signOut()},
@@ -565,7 +571,7 @@ function readPlan(){/* valores ya se sincronizan en cada input */}
 const FL={homeTeam:v=>ui.home.team=v,calTarget:v=>ui.cal.target=v,libQ:v=>ui.lib.q=v,libCat:v=>ui.lib.cat=v,wDate:v=>ui.w.date=v||today,wTeam:v=>ui.w.team=v,stAth:v=>ui.st.ath=v,stFrom:v=>ui.st.from=v,stTo:v=>ui.st.to=v,stEx:v=>ui.st.ex=v};
 document.addEventListener('click',e=>{if(e.target.closest('a[data-stop]'))return;const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='A'||el.tagName==='BUTTON')e.preventDefault();const f=A[el.dataset.a];if(f){e.stopPropagation();f(el,e)}});
 modal.addEventListener('mousedown',e=>{if(e.target===modal)closeM()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on')&&!document.querySelector('[data-r]'))closeM()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const vp=document.querySelector('.vpop');if(vp){vp.remove();return}if(modal.classList.contains('on')&&!document.querySelector('[data-r]'))closeM()});
 main.addEventListener('change',async e=>{const el=e.target,f=el.dataset.f;if(!f)return;
   if(f==='sRpe'||f==='sMin'){const s={...S.sessions.find(x=>x.id===el.dataset.id)};s[f==='sRpe'?'rpe':'min']=el.value.trim();if(s.rpe&&s.min&&(s.status||'pend')==='pend')s.status='done';await put('sessions',s);later();return}
   if(FL[f]){FL[f](el.value);render()}});
@@ -573,7 +579,7 @@ main.addEventListener('input',e=>{if(e.target.dataset.f==='libQ'){ui.lib.q=e.tar
 modal.addEventListener('input',e=>{const el=e.target;if(!ED)return;const d=el.dataset,S2=secs();
   if(d.p){const k=d.p.split('.');if(k.length===2)S2[+k[0]].name=el.value;else S2[+k[0]].items[+k[1]][k[2]]=el.value}
   if(d.pv){const[a,b,c,w,j]=d.pv.split('.');const v=S2[+a].items[+b].vars[+c];(v[w]=v[w]||[])[+j]=el.value}});
-modal.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+modal.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(ED&&d.p&&/\.name$/.test(d.p)&&d.p.split('.').length===3){const[a,b]=d.p.split('.').map(Number),it=secs()[a].items[b];it.name=el.value;linkEx(it);drawPlan();return}
   if(d.pg){const[w,dd]=d.pg.split('.').map(Number);PG.weeks[w][dd]=el.value;return}
   if(!ED)return;const S2=secs();
   if(d.ps){const[a,b]=d.ps.split('.').map(Number),it=S2[a].items[b],n=Math.max(1,Math.min(12,+el.value||1));it.sets=n;it.vars.forEach(v=>{v.p=Array.from({length:n},(_,j)=>v.p[j]??v.p[v.p.length-1]??'');v.d=(v.d||[]).slice(0,n)});drawPlan()}
