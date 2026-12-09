@@ -152,6 +152,8 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--soft)}
 .vth{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 8px 3px 3px;cursor:pointer;font-weight:600;white-space:nowrap}.vth img{width:56px;height:36px;object-fit:cover;border-radius:5px;background:#000}
 .vpop{position:fixed;inset:0;background:#000a;z-index:35;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow-y:auto}.vpop .mbox{width:min(720px,100%)}
 .it .vth{flex:none}
+.cal-ex{list-style:none;padding-left:0!important}.cal-ex li{display:flex;gap:4px;align-items:baseline;margin:2px 0}.cal-ex .cn{color:var(--ink)}
+.cvid{flex:none;border:0;background:var(--acc);color:#fff;width:20px;height:20px;border-radius:50%;font-size:10px;line-height:20px;padding:0;cursor:pointer;align-self:center}.cvid.srch{background:var(--line);color:var(--ink)}.cvid:hover{transform:scale(1.15)}
 @media(max-width:700px){.chatwrap{grid-template-columns:1fr}.clist{max-height:180px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -364,7 +366,7 @@ function vCal(){
   if(tk==='a'){const ss=sessOf(tv,wk,add(wk,6));
     return head+`<div class="week">${days.map((d,i)=>`<div class="day ${d===today?'today':''}"><h4>${DOW[i]} ${P(d).getDate()}<button class="ib" data-a="calAdd" data-d="${d}" data-ath="${tv}" title="Agregar sesión">＋</button></h4>
      ${ss.filter(s=>s.date===d).map(s=>`<div class="sess ${s.status||'pend'}" data-a="openSess" data-id="${s.id}"><b>${esc(s.name||'Sesión')}</b><span class="note">${ST[s.status||'pend']}${sessLoad(s)?' · carga '+sessLoad(s):''}</span>
-       <ul>${(s.sections||[]).flatMap(x=>x.items||[]).slice(0,8).map(it=>`<li>${esc(it.name)} <span>${esc(itemTxt(it))}</span></li>`).join('')}</ul></div>`).join('')}${S.events.filter(x=>x.ath===tv&&x.date<=d&&(x.to||x.date)>=d).map(x=>`<div class="evchip">${EVT[x.type]||x.type}${x.desc||x.zona?': '+esc(x.zona||x.desc):''}</div>`).join('')}</div>`).join('')}</div>`}
+       <ul class="cal-ex">${(s.sections||[]).flatMap(x=>x.items||[]).map(it=>{const x=exFind(it),v=x&&vidInfo(x.video);return`<li>${v?`<button class="cvid ${v.embed?'':'srch'}" data-a="pVid" data-id="${x.id}" title="${v.embed?'Ver video':'Buscar video'} de ${esc(x.name)}">${v.embed?'▶':'⌕'}</button>`:''}<span class="cn">${esc(it.name)}</span> <span>${esc(itemTxt(it))}</span></li>`}).join('')}</ul></div>`).join('')}${S.events.filter(x=>x.ath===tv&&x.date<=d&&(x.to||x.date)>=d).map(x=>`<div class="evchip">${EVT[x.type]||x.type}${x.desc||x.zona?': '+esc(x.zona||x.desc):''}</div>`).join('')}</div>`).join('')}</div>`}
   const M=A.filter(a=>a.team===tv);
   return head+`<div class="card scroll"><table class="tw"><thead><tr><th>Atleta</th>${days.map((d,i)=>`<th>${DOW[i]} ${P(d).getDate()} <button class="ib" data-a="calAddTeam" data-d="${d}" title="Agregar a todo el equipo">＋</button></th>`).join('')}</tr></thead>
    <tbody>${M.map(a=>`<tr><td>${esc(a.name)}</td>${days.map(d=>`<td>${sessOf(a.id,d,d).map(s=>`<span class="chip ${s.status||'pend'}" data-a="openSess" data-id="${s.id}">${esc(s.name||'Sesión')}</span>`).join('')}<button class="add" data-a="calAdd" data-d="${d}" data-ath="${a.id}" aria-label="Agregar">＋</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
