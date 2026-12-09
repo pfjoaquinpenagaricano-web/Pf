@@ -177,6 +177,20 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--soft)}
 .dsave{position:sticky;bottom:10px;min-height:50px;font-size:17px}.dlink{border:0;background:none;font:inherit;cursor:pointer;padding:0;color:inherit}.dlink:hover{color:var(--acc)}
 @media(max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dgrid .dcol:last-child{grid-column:1/-1}}
 @media(max-width:700px){.dgrid{grid-template-columns:1fr}}
+
+/* barra lateral con íconos que se despliega al acercarse */
+#app{grid-template-columns:68px minmax(0,1fr)}
+nav{width:68px;overflow:hidden;transition:width .18s ease,box-shadow .18s;z-index:12;white-space:nowrap}
+nav:hover,nav:focus-within{width:220px;box-shadow:8px 0 30px #0006}
+@media(min-width:761px){nav{position:fixed;left:0;top:0;bottom:0}main{grid-column:2}}
+nav a{display:flex;align-items:center;gap:14px;padding:10px 12px}
+nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a span,.brand span,nav .st{opacity:0;transition:opacity .12s}
+nav:hover a span,nav:hover .brand span,nav:hover .st,nav:focus-within a span,nav:focus-within .brand span{opacity:1}
+.brand{padding:0 11px 16px}.brand i{flex:none;width:24px;height:24px}
+nav a.on{background:#2b3037;color:#fff;box-shadow:inset 3px 0 0 var(--acc)}nav a.on svg{stroke:var(--acc)}
+@media(prefers-reduced-motion:reduce){nav,nav a span{transition:none}}
+@media(max-width:760px){#app{grid-template-columns:1fr}nav,nav:hover{width:auto;box-shadow:none}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}nav a span{opacity:1}nav svg{width:20px;height:20px}}
 @media(max-width:700px){.chatwrap{grid-template-columns:1fr}.clist{max-height:180px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -187,10 +201,10 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--soft)}
 <div id="gate"></div><div id="stu" hidden></div>
 <div id="app" hidden>
 <nav id="nav">
-<div class="brand"><i></i>Pizarra PF</div>
-<a href="#inicio">Inicio</a><a href="#atletas">Atletas</a><a href="#calendario">Calendario</a><a href="#biblioteca">Biblioteca</a>
-<a href="#wellness">Wellness y RPE</a><a href="#estadisticas">Estadísticas</a><a href="#evaluaciones">Evaluaciones</a><a href="#mensajes">Mensajes</a>
-<div class="sp"></div><a href="#" data-a="backup">Copia de seguridad</a><a href="#" data-a="logout">Cerrar sesión</a><div class="st" id="dbst">Conectando…</div>
+<div class="brand"><i></i><span>Pizarra PF</span></div>
+<a href="#inicio" title="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Inicio</span></a><a href="#atletas" title="Atletas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></svg><span>Atletas</span></a><a href="#calendario" title="Calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h.5M8 17h2M12 17h2"/></svg><span>Calendario</span></a><a href="#biblioteca" title="Biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2M20 12h2M6 8v8M18 8v8M4 10v4M20 10v4M6 12h12"/></svg><span>Biblioteca</span></a>
+<a href="#wellness" title="Wellness y RPE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2.5l1.5-2.5 2 5 1.5-2.5h1.5"/></svg><span>Wellness y RPE</span></a><a href="#estadisticas" title="Estadísticas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Estadísticas</span></a><a href="#evaluaciones" title="Evaluaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Evaluaciones</span></a><a href="#mensajes" title="Mensajes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Mensajes</span></a>
+<div class="sp"></div><a href="#" data-a="backup" title="Copia de seguridad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 16v4h16v-4"/></svg><span>Copia de seguridad</span></a><a href="#" data-a="logout" title="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg><span>Cerrar sesión</span></a><div class="st" id="dbst">Conectando…</div>
 </nav>
 <main id="main"><div class="empty">Cargando…</div></main>
 </div>
