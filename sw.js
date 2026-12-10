@@ -1,4 +1,7 @@
-// Pizarra PF: permite instalar la app. No guarda copias, siempre carga la versión más nueva.
+// Pizarra PF: permite instalar la app y fuerza a cargar siempre la versión más nueva.
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',()=>{});
+self.addEventListener('fetch',e=>{
+  if(e.request.mode!=='navigate')return;
+  e.respondWith(fetch(e.request.url,{cache:'no-store'}).catch(()=>fetch(e.request)));
+});
