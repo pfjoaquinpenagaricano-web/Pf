@@ -192,7 +192,7 @@ nav a.on{background:#2b3037;color:#fff;box-shadow:inset 3px 0 0 var(--acc)}nav a
 @media(prefers-reduced-motion:reduce){nav,nav a span{transition:none}}
 @media(max-width:760px){#app{grid-template-columns:1fr}nav,nav:hover{width:auto;box-shadow:none}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}nav a span{opacity:1}nav svg{width:20px;height:20px}}
 @media(max-width:700px){.chatwrap{grid-template-columns:1fr}.clist{max-height:180px}}
-</style>
+nav.shut,nav.shut:hover{width:68px;box-shadow:none}nav.shut a span,nav.shut .brand span,nav.shut .st{opacity:0!important}@media(max-width:760px){nav.shut,nav.shut:hover{width:auto}nav.shut a span{opacity:1!important}}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -901,6 +901,8 @@ main.addEventListener('drop',e=>{if(!DD.drag)return;e.preventDefault();const g=D
   DD.obj.sections[ts].items.splice(ti,0,it);DD.sel=[ts,ti];DD.target=ts;ddDirty()});
 
 }
+
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a');if(!a)return;const n=a.closest('nav');n.classList.add('shut');if(document.activeElement)document.activeElement.blur();n.addEventListener('mouseleave',()=>n.classList.remove('shut'),{once:true})});
 </script>
 </body>
 </html>
