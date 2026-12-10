@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pizarra PF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff6a1a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pizarra PF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -214,7 +220,7 @@ nav:hover{box-shadow:12px 0 32px #10182814}
 .mbox{box-shadow:0 20px 60px #10182833}
 table th{color:var(--mute);font-weight:600}
 @media(max-width:760px){main{padding:18px 16px 96px}.card{padding:16px}nav{border-right:0;border-top:1px solid var(--line)}}
-.chip,.sess{position:relative}.xdel{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:3px;background:var(--panel);color:var(--bad);font-size:11px;line-height:20px;padding:0;cursor:pointer;opacity:0;transition:opacity .12s}.chip:hover .xdel,.sess:hover .xdel,.arow:hover .xdel,.xdel:focus{opacity:1}.xdel:hover{background:var(--bad);color:#fff}.arow{position:relative;padding-right:30px}.arow .xdel{top:8px;right:6px}.sess .xdel{top:6px;right:6px}@media(hover:none){.xdel{opacity:.9}}.mp{display:block;font-size:12px;line-height:1.3;padding:2px 5px;margin:2px 0;border-left:3px solid var(--acc);background:var(--soft);border-radius:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:760px){.mp{font-size:9px;padding:1px 2px;border-left-width:2px}}.hbtn{display:inline-flex;gap:6px;margin-right:6px}.hbtn .btn{font-size:20px;line-height:1;padding:6px 12px;min-width:42px}.hbtn .btn:disabled{opacity:.4;cursor:default}</style>
+.chip,.sess{position:relative}.xdel{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:3px;background:var(--panel);color:var(--bad);font-size:11px;line-height:20px;padding:0;cursor:pointer;opacity:0;transition:opacity .12s}.chip:hover .xdel,.sess:hover .xdel,.arow:hover .xdel,.xdel:focus{opacity:1}.xdel:hover{background:var(--bad);color:#fff}.arow{position:relative;padding-right:30px}.arow .xdel{top:8px;right:6px}.sess .xdel{top:6px;right:6px}@media(hover:none){.xdel{opacity:.9}}.mp{display:block;font-size:12px;line-height:1.3;padding:2px 5px;margin:2px 0;border-left:3px solid var(--acc);background:var(--soft);border-radius:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:760px){.mp{font-size:9px;padding:1px 2px;border-left-width:2px}}.hbtn{display:inline-flex;gap:6px;margin-right:6px}.hbtn .btn{font-size:20px;line-height:1;padding:6px 12px;min-width:42px}.hbtn .btn:disabled{opacity:.4;cursor:default}.pgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}.pgrid .f{margin-bottom:12px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.phead{display:flex;align-items:center;gap:18px;margin-bottom:20px}.cph{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}.cph.big{width:96px;height:96px}.ci{display:grid;place-items:center;background:var(--acc);color:#fff;font:700 26px 'Barlow Condensed',sans-serif}.cph.big.ci{font-size:36px}.chd{display:flex;gap:14px;align-items:center}.cwel{background:var(--soft);border-left:3px solid var(--acc);padding:10px 12px;margin:14px 0 0;white-space:pre-wrap}.ctags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ctags span{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:3px 9px;font-size:13px;font-weight:600}.ccard{text-align:left;margin-bottom:12px}.pst{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pst b{display:block;font:700 30px 'Barlow Condensed',sans-serif}.pst span{color:var(--mute);font-size:13px}@media(max-width:900px){.pgrid,.g2{grid-template-columns:1fr}}a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -225,7 +231,7 @@ table th{color:var(--mute);font-weight:600}
 <nav id="nav">
 <div class="brand"><i></i><span>Pizarra PF</span></div>
 <a href="#inicio" title="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Inicio</span></a><a href="#atletas" title="Atletas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></svg><span>Atletas</span></a><a href="#calendario" title="Calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h.5M8 17h2M12 17h2"/></svg><span>Calendario</span></a><a href="#biblioteca" title="Biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2M20 12h2M6 8v8M18 8v8M4 10v4M20 10v4M6 12h12"/></svg><span>Biblioteca</span></a>
-<a href="#wellness" title="Wellness y RPE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2.5l1.5-2.5 2 5 1.5-2.5h1.5"/></svg><span>Wellness y RPE</span></a><a href="#estadisticas" title="Estadísticas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Estadísticas</span></a><a href="#evaluaciones" title="Evaluaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Evaluaciones</span></a><a href="#mensajes" title="Mensajes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Mensajes</span></a>
+<a href="#wellness" title="Wellness y RPE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2.5l1.5-2.5 2 5 1.5-2.5h1.5"/></svg><span>Wellness y RPE</span></a><a href="#estadisticas" title="Estadísticas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Estadísticas</span></a><a href="#evaluaciones" title="Evaluaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg><span>Evaluaciones</span></a><a href="#mensajes" title="Mensajes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Mensajes</span></a><a href="#perfil" title="Mi perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Mi perfil</span></a>
 <div class="sp"></div><a href="#" data-a="backup" title="Copia de seguridad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 16v4h16v-4"/></svg><span>Copia de seguridad</span></a><a href="#" data-a="logout" title="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg><span>Cerrar sesión</span></a><div class="st" id="dbst">Conectando…</div>
 </nav>
 <main id="main"><div class="empty">Cargando…</div></main>
@@ -233,7 +239,7 @@ table th{color:var(--mute);font-weight:600}
 <div id="modal"></div><div id="toast"></div>
 <script>
 {
-const COLS=['athletes','exercises','blocks','routines','programs','sessions','wellness','evaltpl','evals','events','msgs','anotes'];
+const COLS=['athletes','exercises','blocks','routines','programs','sessions','wellness','evaltpl','evals','events','msgs','anotes','profile'];
 const S={};COLS.forEach(c=>S[c]=[]);
 const VARS=['Reps','Kg','RPE','%1RM','RIR','m/s','Seg','Metros'];
 const CATS=['Fuerza','Potencia','Velocidad','Movilidad','Estabilidad','Resistencia','Prevención'];
@@ -313,7 +319,7 @@ const itemTxt=it=>{const v=it.vars||[];const g=k=>{const x=v.find(z=>z.k===k);re
 
 /* ---------- ruteo ---------- */
 const ui={home:{team:''},cal:{target:'',week:mon(today),mode:'semana'},lib:{tab:'ejercicios',q:'',cat:''},w:{date:today,team:''},st:{ath:'',from:add(today,-41),to:today,ex:''},ev:{tpl:''}};
-const views={mensajes:vMsgs,inicio:vHome,atletas:vAth,calendario:vCal,biblioteca:vLib,wellness:vWell,estadisticas:vStats,evaluaciones:vEval};
+const views={perfil:vPerfil,mensajes:vMsgs,inicio:vHome,atletas:vAth,calendario:vCal,biblioteca:vLib,wellness:vWell,estadisticas:vStats,evaluaciones:vEval};
 let obs=[];
 function render(){obs.forEach(o=>o.disconnect());obs=[];if(appEl.hidden){if(!stu.hidden)sRender();return}
   const h=(location.hash||'#inicio').slice(1),v=views[h]?h:'inicio';
@@ -479,6 +485,36 @@ function calMonth(m0,M,isA,sIn){const st=mon(m0),y=P(m0).getMonth(),last=add(add
       P2.sort((x,y)=>(!x.team-!y.team)||(x.team||'').localeCompare(y.team||'','es')||byName(x,y));
       inner=P2.map(a=>`<span class="mp" style="border-left-color:${tcol(a.team)}" title="${esc(a.name)}${a.team?' · '+esc(a.team):''}">${esc(a.name)}</span>`).join('')}
     return`<div class="mc ${out?'out':''} ${d===today?'today':''}" data-a="calDay" data-d="${d}"><div class="md">${P(d).getDate()}</div>${inner}</div>`}).join('')}</div>`}
+/* ---------- MI PERFIL ---------- */
+const PROF=()=>(S.profile||[]).find(x=>x.id==='coach')||{};
+const PFD={photo:undefined};
+const waLink=n=>{const d=String(n||'').replace(/\D/g,'');return d?'https://wa.me/'+d:''};
+const igLink=h=>{const u=String(h||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/.*/,'');return u?'https://instagram.com/'+u:''};
+const pIni=n=>(n||'PF').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+function coachCard(p,mini){if(!p.name&&!p.title&&!p.bio)return'';const tags=String(p.spec||'').split(',').map(x=>x.trim()).filter(Boolean),wa=waLink(p.wa),ig=igLink(p.ig);
+  return`<div class="card ccard"><div class="note" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:12px;margin-bottom:10px">Tu preparador físico</div>
+   <div class="chd">${p.photo?`<img class="cph" src="${esc(p.photo)}" alt="">`:`<div class="cph ci">${esc(pIni(p.name))}</div>`}<div><h2 style="margin:0">${esc(p.name||'')}</h2>${p.title?`<div class="note">${esc(p.title)}</div>`:''}${p.places?`<div class="note">${esc(p.places)}</div>`:''}</div></div>
+   ${p.welcome?`<p class="cwel">${esc(p.welcome)}</p>`:''}${p.bio&&!mini?`<p style="white-space:pre-wrap;margin:10px 0">${esc(p.bio)}</p>`:''}
+   ${tags.length?`<div class="ctags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+   ${wa||ig||p.mail?`<div class="row" style="margin-top:12px">${wa?`<a class="btn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}${ig?`<a class="btn" href="${ig}" target="_blank" rel="noopener">Instagram</a>`:''}${p.mail?`<a class="btn" href="mailto:${esc(p.mail)}">Mail</a>`:''}</div>`:''}</div>`}
+function vPerfil(){const p=PROF(),ph=PFD.photo!==undefined?PFD.photo:(p.photo||''),A=actives(),m0=today.slice(0,8)+'01',SM=S.sessions.filter(s=>s.date>=m0&&s.date<=today.slice(0,8)+'31');
+  const f=(id,l,v,ph2,t)=>`<label class="f">${l}${t==='ta'?`<textarea id="fp_${id}" placeholder="${esc(ph2||'')}">${esc(v||'')}</textarea>`:`<input id="fp_${id}" ${t?`type="${t}"`:''} value="${esc(v||'')}" placeholder="${esc(ph2||'')}">`}</label>`;
+  return`<div class="hd"><div><h1>Mi perfil</h1><p>Tus datos, y lo que ven tus alumnos en su app</p></div><button class="btn p" data-a="profSave">Guardar</button></div>
+  <div class="pgrid"><div class="card">
+   <div class="phead">${ph?`<img class="cph big" id="fp_img" src="${esc(ph)}" alt="">`:`<div class="cph big ci" id="fp_img">${esc(pIni(p.name))}</div>`}
+    <div class="row"><label class="btn">Cambiar foto<input type="file" id="fp_photo" accept="image/*" hidden></label>${ph?'<button class="btn d" data-a="profNoPhoto">Quitar foto</button>':''}</div></div>
+   <div class="g2">${f('name','Nombre',p.name,'Nombre y apellido')}${f('title','Título / profesión',p.title,'Ej: Preparador físico · Prof. de Educación Física')}</div>
+   ${f('places','Dónde trabajás',p.places,'Ej: club, gimnasio, ciudad')}
+   ${f('bio','Sobre mí',p.bio,'Tu experiencia, formación y forma de trabajar','ta')}
+   ${f('spec','Especialidades (separadas por coma)',p.spec,'Ej: fuerza, velocidad, prevención de lesiones')}
+   ${f('welcome','Mensaje para tus alumnos',p.welcome,'Se muestra en el perfil de cada alumno','ta')}
+   <h3 style="margin:22px 0 4px">Contacto</h3><div class="g2">${f('wa','WhatsApp',p.wa,'Ej: +54 9 11 1234-5678','tel')}${f('ig','Instagram',p.ig,'@usuario')}</div>${f('mail','Mail de contacto',p.mail||COACH,'','email')}
+   <div class="foot"><button class="btn p" data-a="profSave">Guardar</button></div></div>
+  <div><h3 style="margin:0 0 10px">Así te ven tus alumnos</h3>${coachCard({...p,photo:ph})||'<div class="card empty">Completá tu nombre para que aparezca en la app de tus alumnos.</div>'}
+   <div class="card" style="margin-top:18px"><h3 style="margin:0 0 12px">Tus números</h3><div class="pst">
+    <div><b>${A.length}</b><span>alumnos activos</span></div><div><b>${teams().length}</b><span>equipos</span></div>
+    <div><b>${SM.length}</b><span>sesiones este mes</span></div><div><b>${SM.filter(s=>s.status==='done').length}</b><span>completadas</span></div></div></div>
+   <div class="card" style="margin-top:18px"><h3 style="margin:0 0 6px">Cuenta</h3><p class="note" style="margin:0 0 12px">Entrás con <b>${esc(COACH)}</b></p><button class="btn" data-a="profPass">Cambiar contraseña</button></div></div></div>`}
 function addDlg(date,aids){openM('Nueva sesión · '+fmt(date),`<p class="note" style="margin-top:0">${aids.length>1?aids.length+' atletas':esc(ath(aids[0])?.name)}</p>
   <label class="f">Partir de una rutina guardada<select id="fn_r"><option value="">Sesión en blanco</option>${[...S.routines].sort(byName).map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></label>
   <div class="foot"><button class="btn p" data-a="doAdd" data-d="${date}" data-ids="${aids.join(',')}">Crear</button></div>`,'sm')}
@@ -610,6 +646,9 @@ const A={
  archAth:async e=>{const o={...ath(e.dataset.id)};o.active=o.active===false;await put('athletes',o);closeM()},
  delAth:async e=>{if(!await ask('¿Eliminar este atleta? Sus sesiones y registros quedan guardados pero sin nombre. Si solo deja de entrenar, mejor archivalo.','Eliminar'))return;await del('athletes',e.dataset.id);closeM()},
  calNav:e=>{const n=+e.dataset.n,m=ui.cal.mode;if(!n)ui.cal.ad=today;else if(m==='mes'){const d=P(ui.cal.ad.slice(0,8)+'01');d.setMonth(d.getMonth()+n);ui.cal.ad=iso(d)}else ui.cal.ad=add(m==='dia'?ui.cal.ad:mon(ui.cal.ad),m==='dia'?n:7*n);render()},
+ profSave:async()=>{const p={...PROF(),id:'coach'};['name','title','places','bio','spec','welcome','wa','ig','mail'].forEach(k=>{const el=$('#fp_'+k);if(el)p[k]=el.value.trim()});if(PFD.photo!==undefined)p.photo=PFD.photo;await put('profile',p);PFD.photo=undefined;toast('Perfil guardado');render()},
+ profNoPhoto:()=>{PFD.photo='';const ph=$('#fp_img');if(ph)ph.outerHTML=`<div class="cph big ci" id="fp_img">${esc(pIni($('#fp_name')?.value))}</div>`;toast('Foto quitada: tocá Guardar')},
+ profPass:async()=>{if(!(await ask('Te mandamos un mail a '+COACH+' con un link para elegir una contraseña nueva.','Enviar mail')))return;try{await auth.sendPasswordResetEmail(COACH);toast('Listo: revisá tu mail')}catch(e){toast('No se pudo enviar el mail')}},
  calUndo:async()=>{const G=HIST.undo.pop();if(!G)return toast('Nada para deshacer');await histApply(G,true);HIST.redo.push(G);toast('Deshecho: '+histLbl(G));render()},
  calRedo:async()=>{const G=HIST.redo.pop();if(!G)return toast('Nada para rehacer');await histApply(G,false);HIST.undo.push(G);toast('Rehecho: '+histLbl(G));render()},
  calDel:async e=>{const s=S.sessions.find(x=>x.id===e.dataset.id);if(!s)return;if(!(await ask('¿Borrar la sesión "'+(s.name||'Sesión')+'" de '+(ath(s.ath)?.name||'')+' del '+fmt(s.date)+'? No se puede deshacer.','Borrar')))return;await del('sessions',s.id);if(DD.sid===s.id){DD.sid=null;DD.obj=null;DD.dirty=false}toast('Sesión borrada');render()},
@@ -685,6 +724,9 @@ Respondé SOLO JSON con esta forma: {"name":"...","sections":[{"name":"...","ite
 function readTP(){if(!TP)return;TP.name=$('#ftp_name')?.value??TP.name;modal.querySelectorAll('[data-tp]').forEach(el=>{const[i,k]=el.dataset.tp.split('.');TP.tests[+i][k]=el.value})}
 function readPlan(){/* valores ya se sincronizan en cada input */}
 const FL={homeTeam:v=>ui.home.team=v,calTarget:v=>{const was=ui.cal.target.startsWith('a:');if(was&&ui.cal.mode==='dia'&&DD.date)ui.cal.ad=DD.date;ui.cal.target=v;if(v.startsWith('a:')&&ui.cal.mode==='dia'){DD.date=ui.cal.ad;DD.ath=null;DD.sid=null;DD.obj=null;DD.dirty=false}},libQ:v=>ui.lib.q=v,libCat:v=>ui.lib.cat=v,wDate:v=>ui.w.date=v||today,wTeam:v=>ui.w.team=v,stAth:v=>ui.st.ath=v,stFrom:v=>ui.st.from=v,stTo:v=>ui.st.to=v,stEx:v=>ui.st.ex=v};
+document.addEventListener('change',async e=>{if(e.target.id!=='fp_photo')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)});const z=320,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(img.width,img.height);
+   c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);PFD.photo=c.toDataURL('image/jpeg',.82);const ph=$('#fp_img');if(ph)ph.outerHTML=`<img class="cph big" id="fp_img" src="${PFD.photo}" alt="">`;toast('Foto lista: tocá Guardar')}catch(_){toast('No se pudo leer la imagen')}});
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;const t=e.target;if(t&&(/INPUT|SELECT|TEXTAREA/.test(t.tagName)||t.isContentEditable))return;if(!location.hash.startsWith('#calendario')||document.querySelector('.mbox'))return;e.preventDefault();HIST.g=0;(k==='y'||e.shiftKey?A.calRedo:A.calUndo)()});
 document.addEventListener('click',e=>{if(e.target.closest('a[data-stop]'))return;const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='A'||el.tagName==='BUTTON')e.preventDefault();const f=A[el.dataset.a];if(f){e.stopPropagation();if(!/^cal(Undo|Redo)$/.test(el.dataset.a))HIST.g=++HIST.n;f(el,e)}});
 modal.addEventListener('mousedown',e=>{if(e.target===modal)closeM()});
@@ -734,6 +776,7 @@ function startStudent(){show('stu');ready=false;SA=null;let got=new Set();const 
   ['sessions','wellness','evals','events','msgs'].forEach(c=>unsubs.push(q(c).onSnapshot(s=>{S[c]=map(s);fin(c)},e=>fin(c))));
   unsubs.push(fs.collection('exercises').onSnapshot(s=>{S.exercises=map(s);fin('exercises')},e=>fin('exercises')));
   unsubs.push(fs.collection('evaltpl').onSnapshot(s=>{S.evaltpl=map(s);later()},e=>{}));
+  unsubs.push(fs.collection('profile').onSnapshot(s=>{S.profile=map(s);later()},e=>{}));
   setTimeout(()=>{if(!ready){ready=true;later()}},10000);sRender()}
 const exOf=it=>S.exercises.find(x=>x.id===it.exId)||S.exercises.find(x=>x.name===it.name);
 const allIt=s=>(s.sections||[]).flatMap(x=>x.items||[]);
@@ -828,6 +871,7 @@ function sProg(){const to=today,from=add(today,-41),L=dailyLoads(SA.id,from,to),
 function sPerfil(){const ini=(SA.name||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase(),T=S.evaltpl.filter(t=>S.evals.some(e=>e.tpl===t.id)),les=S.events.filter(x=>x.type==='lesion').sort((a,b)=>b.date.localeCompare(a.date)),ev=S.events.filter(x=>x.type!=='lesion').sort((a,b)=>b.date.localeCompare(a.date));
   const sec=(t,h,open)=>`<details class="card psec" ${open?'open':''}><summary>${t}</summary>${h}</details>`;
   return`<div class="card" style="text-align:center;margin-bottom:12px"><div class="avatar">${esc(ini)}</div><h2>${esc(SA.name)}</h2><p class="note" style="margin:4px 0 0">${esc(SA.team||'')}${SA.pos?' · '+esc(SA.pos):''}<br>${esc(myEm)}</p></div>
+   ${coachCard(PROF())}
    ${sec('Objetivos',SA.goals?`<p style="white-space:pre-wrap">${esc(SA.goals)}</p>`:'<p class="note">Tu PF todavía no cargó objetivos.</p>',true)}
    ${sec('Lesiones',`${les.map(x=>`<p><b>${esc(x.zona||'Lesión')}</b><br><span class="note">${esc(evTxt(x))}</span></p>`).join('')||'<p class="note">Sin lesiones registradas.</p>'}<button class="btn s" data-a="evNew" data-t="lesion">Cargar lesión</button>`)}
    ${sec('Evaluaciones',T.map(t=>{const E=S.evals.filter(e=>e.tpl===t.id).sort((a,b)=>b.date.localeCompare(a.date));return`<h3 style="margin:8px 0 4px">${esc(t.name)}</h3><div class="scroll"><table><thead><tr><th>Fecha</th>${(t.tests||[]).map(x=>`<th class="n">${esc(x.name)}${x.unit?' ('+esc(x.unit)+')':''}</th>`).join('')}</tr></thead><tbody>${E.map(e=>`<tr><td>${fmt(e.date)}</td>${(t.tests||[]).map(x=>`<td class="n">${esc(e.values?.[x.name]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}).join('')||'<p class="note">Todavía no tenés evaluaciones.</p>')}
@@ -980,6 +1024,8 @@ main.addEventListener('drop',e=>{if(!DD.drag)return;e.preventDefault();const g=D
 }
 
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav a');if(!a)return;const n=a.closest('nav');n.classList.add('shut');if(document.activeElement)document.activeElement.blur();n.addEventListener('mouseleave',()=>n.classList.remove('shut'),{once:true})});
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
