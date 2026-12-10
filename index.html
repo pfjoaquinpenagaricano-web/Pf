@@ -192,7 +192,7 @@ nav a.on{background:#2b3037;color:#fff;box-shadow:inset 3px 0 0 var(--acc)}nav a
 @media(prefers-reduced-motion:reduce){nav,nav a span{transition:none}}
 @media(max-width:760px){#app{grid-template-columns:1fr}nav,nav:hover{width:auto;box-shadow:none}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}nav a span{opacity:1}nav svg{width:20px;height:20px}}
 @media(max-width:700px){.chatwrap{grid-template-columns:1fr}.clist{max-height:180px}}
-nav.shut,nav.shut:hover{width:68px;box-shadow:none}nav.shut a span,nav.shut .brand span,nav.shut .st{opacity:0!important}@media(max-width:760px){nav.shut,nav.shut:hover{width:auto}nav.shut a span{opacity:1!important}}</style>
+nav.shut,nav.shut:hover{width:68px;box-shadow:none}nav.shut a span,nav.shut .brand span,nav.shut .st{opacity:0!important}@media(max-width:760px){nav.shut,nav.shut:hover{width:auto}nav.shut a span{opacity:1!important}}.tdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}.trow td{background:var(--soft);font-weight:700;padding:8px 10px!important}.tw th.tdy,.tw td.tdy{background:color-mix(in srgb,var(--acc) 7%,transparent)}.pill{display:inline-flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}.dall{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.tcard h3{margin:0 0 8px}.gh{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mute);margin:10px 0 4px;letter-spacing:.04em}.arow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}.arow:hover{background:var(--soft)}.arow .chip{margin:0;max-width:160px}.arow .note{grid-column:1/-1;font-size:12px}.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mh{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:4px}.mc{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:104px;padding:6px;cursor:pointer;overflow:hidden}.mc:hover{border-color:var(--acc)}.mc.out{opacity:.45}.mc.today{box-shadow:inset 0 0 0 2px var(--acc)}.md{font-weight:700;font-size:13px;margin-bottom:4px}.mn{font-size:12px;font-weight:600;margin-bottom:3px}.mc .chip{font-size:11px;padding:2px 5px}@media(max-width:760px){.mc{min-height:64px;padding:4px}.mc .chip{display:none}.mn{font-size:12px;color:var(--acc)}.mn span{display:none}}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -393,21 +393,59 @@ function linkEx(it){const e=S.exercises.find(x=>x.name.toLowerCase()===String(it
 const cleanSecs=ss=>ss.map(s=>({name:s.name||'',items:(s.items||[]).filter(i=>String(i.name).trim()).map(i=>(linkEx(i),i))}));
 
 /* ---------- CALENDARIO ---------- */
+const groupsL=()=>[...new Set(S.athletes.filter(a=>a.active!==false).map(a=>a.group).filter(Boolean))].sort();
+const TCOL=['#f26a1b','#3b82f6','#10b981','#a855f7','#eab308','#ef4444','#14b8a6','#ec4899','#64748b','#84cc16'];
+const tcol=t=>{const i=teams().indexOf(t);return i<0?'#8a8f98':TCOL[i%TCOL.length]};
+function calMembers(tk,tv){const A=actives();return tk==='all'?A:tk==='t'?A.filter(a=>a.team===tv):tk==='g'?A.filter(a=>a.group===tv):A.filter(a=>a.id===tv)}
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function vCal(){
-  const A=actives();if(!ui.cal.target&&A[0])ui.cal.target='a:'+A[0].id;const[tk,tv]=ui.cal.target.split(/:(.*)/s),wk=ui.cal.week,days=DOW.map((d,i)=>add(wk,i));
-  const opts=`${teams().map(t=>`<option value="t:${esc(t)}" ${ui.cal.target==='t:'+t?'selected':''}>Equipo: ${esc(t)}</option>`).join('')}${A.map(a=>`<option value="a:${a.id}" ${ui.cal.target==='a:'+a.id?'selected':''}>${esc(a.name)}</option>`).join('')}`;
-  const head=`<div class="hd"><div><h1>Calendario</h1><p>Semana del ${fmt(wk)} al ${fmt(add(wk,6))}</p></div>
-   <div class="row"><select data-f="calTarget" aria-label="Atleta o equipo">${opts}</select>${tk==='a'?`<div class="seg"><button data-a="calMode" data-m="dia">Día</button><button class="on">Semana</button></div>`:''}<button class="btn" data-a="calNav" data-n="-7" aria-label="Semana anterior">‹</button><button class="btn" data-a="calNav" data-n="0">Hoy</button><button class="btn" data-a="calNav" data-n="7" aria-label="Semana siguiente">›</button></div></div>
-   <div class="row" style="margin-bottom:14px"><button class="btn" data-a="copyPrev">Copiar semana anterior a ${tk==='t'?'este equipo':'este atleta'}</button><button class="btn" data-a="dupAll">Duplicar semana anterior a todos</button><button class="btn" data-a="assignOpen">Asignar programa</button></div>`;
+  const A=actives();if(!ui.cal.target)ui.cal.target='all:';if(!ui.cal.ad)ui.cal.ad=today;
+  const[tk,tv]=ui.cal.target.split(/:(.*)/s),isA=tk==='a',mode=ui.cal.mode||'semana';
+  if(isA&&mode==='dia'&&DD.date)ui.cal.ad=DD.date;
+  ui.cal.week=mon(ui.cal.ad);const wk=ui.cal.week,days=DOW.map((d,i)=>add(wk,i));
+  const sel=(v,l)=>`<option value="${esc(v)}" ${ui.cal.target===v?'selected':''}>${esc(l)}</option>`;
+  const G=groupsL();
+  const opts=sel('all:','Todos los alumnos')+(teams().length?`<optgroup label="Equipos">${teams().map(t=>sel('t:'+t,'Equipo: '+t)).join('')}</optgroup>`:'')+(G.length?`<optgroup label="Grupos">${G.map(g=>sel('g:'+g,'Grupo: '+g)).join('')}</optgroup>`:'')+`<optgroup label="Alumnos">${A.map(a=>sel('a:'+a.id,a.name)).join('')}</optgroup>`;
+  if(isA&&mode==='dia')return vDay(tv,opts);
+  const ad=ui.cal.ad,m0=ad.slice(0,8)+'01';
+  const sub=mode==='dia'?(x=>x[0].toUpperCase()+x.slice(1))(P(ad).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})):mode==='mes'?`${MES[P(m0).getMonth()][0].toUpperCase()+MES[P(m0).getMonth()].slice(1)} ${P(m0).getFullYear()}`:`Semana del ${fmt(wk)} al ${fmt(add(wk,6))}`;
+  const seg=`<div class="seg">${[['dia','Día'],['semana','Semana'],['mes','Mes']].map(([m,l])=>`<button class="${mode===m?'on':''}" data-a="calMode" data-m="${m}">${l}</button>`).join('')}</div>`;
+  const lbl=mode==='dia'?['Día anterior','Día siguiente']:mode==='mes'?['Mes anterior','Mes siguiente']:['Semana anterior','Semana siguiente'];
+  const head=`<div class="hd"><div><h1>Calendario</h1><p>${sub}</p></div>
+   <div class="row"><select data-f="calTarget" aria-label="Quién">${opts}</select>${seg}<button class="btn" data-a="calNav" data-n="-1" aria-label="${lbl[0]}">‹</button><button class="btn" data-a="calNav" data-n="0">Hoy</button><button class="btn" data-a="calNav" data-n="1" aria-label="${lbl[1]}">›</button></div></div>
+   ${mode==='semana'?`<div class="row" style="margin-bottom:14px">${tk!=='all'?`<button class="btn" data-a="copyPrev">Copiar semana anterior a ${isA?'este alumno':tk==='t'?'este equipo':'este grupo'}</button>`:''}<button class="btn" data-a="dupAll">Duplicar semana anterior a todos</button><button class="btn" data-a="assignOpen">Asignar programa</button></div>`:''}`;
   if(!A.length)return head+'<div class="card empty">Agregá atletas para usar el calendario.</div>';
-  if(tk==='a'&&ui.cal.mode==='dia')return vDay(tv,opts);
-  if(tk==='a'){const ss=sessOf(tv,wk,add(wk,6));
+  const M=calMembers(tk,tv),ids=new Set(M.map(a=>a.id));
+  const sIn=(f,t)=>S.sessions.filter(s=>ids.has(s.ath)&&s.date>=f&&s.date<=t);
+  if(mode==='mes')return head+calMonth(m0,M,isA,sIn);
+  if(mode==='dia')return head+calDayAll(ad,M,sIn);
+  if(isA){const ss=sessOf(tv,wk,add(wk,6));
     return head+`<div class="week">${days.map((d,i)=>`<div class="day ${d===today?'today':''}"><h4><button class="dlink" data-a="ddGo" data-d="${d}" title="Planificar este día">${DOW[i]} ${P(d).getDate()}</button><button class="ib" data-a="calAdd" data-d="${d}" data-ath="${tv}" title="Agregar sesión">＋</button></h4>
      ${ss.filter(s=>s.date===d).map(s=>`<div class="sess ${s.status||'pend'}" data-a="ddGo" data-d="${s.date}" data-id="${s.id}" title="Abrir en vista Día"><b>${esc(s.name||'Sesión')}</b><span class="note">${ST[s.status||'pend']}${sessLoad(s)?' · carga '+sessLoad(s):''}</span>
-       <ul class="cal-ex">${(s.sections||[]).flatMap(x=>x.items||[]).map(it=>{return`<li><span class="cn">${esc(it.name)}</span> <span>${esc(itemTxt(it))}</span></li>`}).join('')}</ul></div>`).join('')}${S.events.filter(x=>x.ath===tv&&x.date<=d&&(x.to||x.date)>=d).map(x=>`<div class="evchip">${EVT[x.type]||x.type}${x.desc||x.zona?': '+esc(x.zona||x.desc):''}</div>`).join('')}</div>`).join('')}</div>`}
-  const M=A.filter(a=>a.team===tv);
-  return head+`<div class="card scroll"><table class="tw"><thead><tr><th>Atleta</th>${days.map((d,i)=>`<th>${DOW[i]} ${P(d).getDate()} <button class="ib" data-a="calAddTeam" data-d="${d}" title="Agregar a todo el equipo">＋</button></th>`).join('')}</tr></thead>
-   <tbody>${M.map(a=>`<tr><td>${esc(a.name)}</td>${days.map(d=>`<td>${sessOf(a.id,d,d).map(s=>`<span class="chip ${s.status||'pend'}" data-a="openSess" data-id="${s.id}">${esc(s.name||'Sesión')}</span>`).join('')}<button class="add" data-a="calAdd" data-d="${d}" data-ath="${a.id}" aria-label="Agregar">＋</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+       <ul class="cal-ex">${(s.sections||[]).flatMap(x=>x.items||[]).map(it=>`<li><span class="cn">${esc(it.name)}</span> <span>${esc(itemTxt(it))}</span></li>`).join('')}</ul></div>`).join('')}${S.events.filter(x=>x.ath===tv&&x.date<=d&&(x.to||x.date)>=d).map(x=>`<div class="evchip">${EVT[x.type]||x.type}${x.desc||x.zona?': '+esc(x.zona||x.desc):''}</div>`).join('')}</div>`).join('')}</div>`}
+  const ws=sIn(wk,add(wk,6));
+  const R=tk==='all'?M.filter(a=>ws.some(s=>s.ath===a.id)):M;
+  const cnt=d=>new Set(ws.filter(s=>s.date===d).map(s=>s.ath)).size;
+  const byT={};R.forEach(a=>(byT[a.team||'Sin equipo']=byT[a.team||'Sin equipo']||[]).push(a));
+  const showT=tk!=='t'&&Object.keys(byT).length>0;
+  const row=a=>`<tr><td><span class="tdot" style="background:${tcol(a.team)}"></span>${esc(a.name)}${a.group&&tk!=='g'?`<div class="note">${esc(a.group)}</div>`:''}</td>${days.map(d=>`<td class="${d===today?'tdy':''}">${ws.filter(s=>s.ath===a.id&&s.date===d).map(s=>`<span class="chip ${s.status||'pend'}" style="border-left-color:${tcol(a.team)}" data-a="calOpen" data-ath="${a.id}" data-d="${d}" data-id="${s.id}">${esc(s.name||'Sesión')}</span>`).join('')}<button class="plus" data-a="calAdd" data-d="${d}" data-ath="${a.id}" aria-label="Agregar">＋</button></td>`).join('')}</tr>`;
+  const body=showT?Object.keys(byT).sort().map(t=>`<tr class="trow"><td colspan="8"><span class="tdot" style="background:${tcol(t)}"></span>${esc(t)} <span class="note">· ${byT[t].length}</span></td></tr>`+byT[t].sort(byName).map(row).join('')).join(''):R.sort(byName).map(row).join('');
+  return head+(R.length?`<div class="card scroll"><table class="tw"><thead><tr><th>${tk==='all'?R.length+' alumnos entrenan':'Alumno'}</th>${days.map((d,i)=>`<th class="${d===today?'tdy':''}">${DOW[i]} ${P(d).getDate()}${tk!=='all'?` <button class="ib" data-a="calAddTeam" data-d="${d}" title="Agregar a todos">＋</button>`:''}<div class="note" style="font-weight:500">${cnt(d)?cnt(d)+' alumnos':'—'}</div></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`:'<div class="card empty">Nadie tiene sesiones esta semana.</div>')}
+function calDayAll(d,M,sIn){const ss=sIn(d,d),byT={};
+  ss.forEach(s=>{const a=ath(s.ath);if(!a)return;const t=a.team||'Sin equipo';(byT[t]=byT[t]||[]).push([a,s])});
+  const ev=S.events.filter(x=>M.some(a=>a.id===x.ath)&&x.date<=d&&(x.to||x.date)>=d);
+  const n=new Set(ss.map(s=>s.ath)).size;
+  return`<div class="row" style="margin-bottom:12px"><span class="pill">${n} ${n===1?'alumno entrena':'alumnos entrenan'} este día</span>${Object.keys(byT).length>1?Object.keys(byT).sort().map(t=>`<span class="pill"><span class="tdot" style="background:${tcol(t)}"></span>${esc(t)} · ${new Set(byT[t].map(x=>x[0].id)).size}</span>`).join(''):''}</div>`+
+   (ss.length?`<div class="dall">${Object.keys(byT).sort().map(t=>{const L=byT[t].sort((x,y)=>byName(x[0],y[0]));const gs={};L.forEach(x=>{const g=x[0].group||'';(gs[g]=gs[g]||[]).push(x)});
+     return`<div class="card tcard" style="border-top:3px solid ${tcol(t)}"><h3><span class="tdot" style="background:${tcol(t)}"></span>${esc(t)} <span class="note">· ${new Set(L.map(x=>x[0].id)).size}</span></h3>${Object.keys(gs).sort().map(g=>`${g?`<div class="gh">${esc(g)}</div>`:''}${gs[g].map(([a,s])=>`<div class="arow" data-a="calOpen" data-ath="${a.id}" data-d="${d}" data-id="${s.id}"><b>${esc(a.name)}</b><span class="chip ${s.status||'pend'}" style="border-left-color:${tcol(t)}">${esc(s.name||'Sesión')}</span><span class="note">${ST[s.status||'pend']}</span></div>`).join('')}`).join('')}</div>`}).join('')}</div>`:'<div class="card empty">Nadie tiene sesiones este día.</div>')+
+   (ev.length?`<div class="card" style="margin-top:12px"><h3>Eventos</h3>${ev.map(x=>`<div class="evchip">${esc(ath(x.ath)?.name||'')} · ${EVT[x.type]||x.type}${x.desc||x.zona?': '+esc(x.zona||x.desc):''}</div>`).join('')}</div>`:'')}
+function calMonth(m0,M,isA,sIn){const st=mon(m0),y=P(m0).getMonth(),last=add(add(m0,32).slice(0,8)+'01',-1),end=add(mon(last),6),ss=sIn(st,end),cells=[];
+  for(let d=st;d<=end;d=add(d,1))cells.push(d);
+  return`<div class="mgrid">${DOW.map(x=>`<div class="mh">${x}</div>`).join('')}${cells.map(d=>{const L=ss.filter(s=>s.date===d),out=P(d).getMonth()!==y;let inner;
+    if(isA)inner=L.map(s=>`<span class="chip ${s.status||'pend'}">${esc(s.name||'Sesión')}</span>`).join('');
+    else{const byT={};L.forEach(s=>{const a=ath(s.ath);if(!a)return;const t=a.team||'Sin equipo';(byT[t]=byT[t]||new Set()).add(a.id)});const n=new Set(L.map(s=>s.ath)).size;
+      inner=n?`<div class="mn">${n}<span> ${n===1?'alumno':'alumnos'}</span></div>${Object.keys(byT).sort().map(t=>`<span class="chip" style="border-left-color:${tcol(t)}">${esc(t)} · ${byT[t].size}</span>`).join('')}`:''}
+    return`<div class="mc ${out?'out':''} ${d===today?'today':''}" data-a="calDay" data-d="${d}"><div class="md">${P(d).getDate()}</div>${inner}</div>`}).join('')}</div>`}
 function addDlg(date,aids){openM('Nueva sesión · '+fmt(date),`<p class="note" style="margin-top:0">${aids.length>1?aids.length+' atletas':esc(ath(aids[0])?.name)}</p>
   <label class="f">Partir de una rutina guardada<select id="fn_r"><option value="">Sesión en blanco</option>${[...S.routines].sort(byName).map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></label>
   <div class="foot"><button class="btn p" data-a="doAdd" data-d="${date}" data-ids="${aids.join(',')}">Crear</button></div>`,'sm')}
@@ -538,13 +576,15 @@ const A={
  saveAth:async e=>{const o={...(ath(e.dataset.id)||{active:true})};const oldEm=o.em||'';['name','email','team','group','pos','birth','kg','goals'].forEach(k=>o[k]=$('#fa_'+k).value.trim());const nt=$('#fa_notes').value.trim();delete o.notes;if(!o.name)return toast('Falta el nombre');const ne=o.email.toLowerCase();if(ne&&S.athletes.some(x=>x.id!==o.id&&x.em===ne))return toast('Ese mail ya está en otro atleta');await put('athletes',o);try{await fs.collection('anotes').doc(o.id).set({text:nt})}catch(_){}if(o.id&&oldEm!==o.em){for(const c of ['sessions','wellness','evals','events','msgs'])for(const r of S[c].filter(x=>x.ath===o.id))await put(c,{...r})}closeM();toast('Atleta guardado')},
  archAth:async e=>{const o={...ath(e.dataset.id)};o.active=o.active===false;await put('athletes',o);closeM()},
  delAth:async e=>{if(!await ask('¿Eliminar este atleta? Sus sesiones y registros quedan guardados pero sin nombre. Si solo deja de entrenar, mejor archivalo.','Eliminar'))return;await del('athletes',e.dataset.id);closeM()},
- calNav:e=>{const n=+e.dataset.n;ui.cal.week=n?add(ui.cal.week,n):mon(today);render()},
+ calNav:e=>{const n=+e.dataset.n,m=ui.cal.mode;if(!n)ui.cal.ad=today;else if(m==='mes'){const d=P(ui.cal.ad.slice(0,8)+'01');d.setMonth(d.getMonth()+n);ui.cal.ad=iso(d)}else ui.cal.ad=add(m==='dia'?ui.cal.ad:mon(ui.cal.ad),m==='dia'?n:7*n);render()},
+ calOpen:async e=>{const d=e.dataset;ui.cal.target='a:'+d.ath;ui.cal.mode='dia';DD.date=d.d;DD.ath=null;DD.obj=null;DD.dirty=false;DD.sid=d.id||null;render()},
+ calDay:e=>{const d=e.dataset.d;ui.cal.ad=d;ui.cal.mode='dia';if(ui.cal.target.startsWith('a:')){DD.date=d;DD.ath=null;DD.sid=null;DD.obj=null}render()},
  calAdd:e=>addDlg(e.dataset.d,[e.dataset.ath]),
- calAddTeam:e=>{const t=ui.cal.target.slice(2),ids=actives().filter(a=>a.team===t).map(a=>a.id);if(ids.length)addDlg(e.dataset.d,ids)},
+ calAddTeam:e=>{const[tk,tv]=ui.cal.target.split(/:(.*)/s),ids=calMembers(tk,tv).map(a=>a.id);if(ids.length)addDlg(e.dataset.d,ids)},
  doAdd:async e=>{const r=S.routines.find(x=>x.id===$('#fn_r').value),ids=e.dataset.ids.split(','),d=e.dataset.d;let last;for(const id of ids)last=await put('sessions',sessFrom(r,id,d));
    if(ids.length===1)edSess(last);else{closeM();toast('Sesión creada para '+ids.length+' atletas')}},
  openSess:e=>{const s=S.sessions.find(x=>x.id===e.dataset.id);if(s)edSess(s)},
- copyPrev:async()=>{const[tk,tv]=ui.cal.target.split(/:(.*)/s),ids=tk==='a'?[tv]:actives().filter(a=>a.team===tv).map(a=>a.id);await copyWeek(ids)},
+ copyPrev:async()=>{const[tk,tv]=ui.cal.target.split(/:(.*)/s),ids=calMembers(tk,tv).map(a=>a.id);await copyWeek(ids)},
  dupAll:async()=>{if(!await ask('Se copia la semana anterior a la semana mostrada para todos los atletas activos. Se saltean los que ya tienen plan esta semana y los que no tenían la semana anterior.','Duplicar'))return;await copyWeek(actives().map(a=>a.id))},
  assignOpen:()=>{if(!S.programs.length)return toast('Primero creá un programa en la biblioteca');openM('Asignar programa',`<label class="f">Programa<select id="fg_p">${[...S.programs].sort(byName).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
    <label class="f" style="margin-top:10px">A quién<select id="fg_t">${teams().map(t=>`<option value="t:${esc(t)}">Equipo: ${esc(t)}</option>`).join('')}${actives().map(a=>`<option value="a:${a.id}" ${ui.cal.target==='a:'+a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
@@ -608,7 +648,7 @@ Respondé SOLO JSON con esta forma: {"name":"...","sections":[{"name":"...","ite
 };
 function readTP(){if(!TP)return;TP.name=$('#ftp_name')?.value??TP.name;modal.querySelectorAll('[data-tp]').forEach(el=>{const[i,k]=el.dataset.tp.split('.');TP.tests[+i][k]=el.value})}
 function readPlan(){/* valores ya se sincronizan en cada input */}
-const FL={homeTeam:v=>ui.home.team=v,calTarget:v=>ui.cal.target=v,libQ:v=>ui.lib.q=v,libCat:v=>ui.lib.cat=v,wDate:v=>ui.w.date=v||today,wTeam:v=>ui.w.team=v,stAth:v=>ui.st.ath=v,stFrom:v=>ui.st.from=v,stTo:v=>ui.st.to=v,stEx:v=>ui.st.ex=v};
+const FL={homeTeam:v=>ui.home.team=v,calTarget:v=>{const was=ui.cal.target.startsWith('a:');if(was&&ui.cal.mode==='dia'&&DD.date)ui.cal.ad=DD.date;ui.cal.target=v;if(v.startsWith('a:')&&ui.cal.mode==='dia'){DD.date=ui.cal.ad;DD.ath=null;DD.sid=null;DD.obj=null;DD.dirty=false}},libQ:v=>ui.lib.q=v,libCat:v=>ui.lib.cat=v,wDate:v=>ui.w.date=v||today,wTeam:v=>ui.w.team=v,stAth:v=>ui.st.ath=v,stFrom:v=>ui.st.from=v,stTo:v=>ui.st.to=v,stEx:v=>ui.st.ex=v};
 document.addEventListener('click',e=>{if(e.target.closest('a[data-stop]'))return;const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='A'||el.tagName==='BUTTON')e.preventDefault();const f=A[el.dataset.a];if(f){e.stopPropagation();f(el,e)}});
 modal.addEventListener('mousedown',e=>{if(e.target===modal)closeM()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const vp=document.querySelector('.vpop');if(vp){vp.remove();return}if(modal.classList.contains('on')&&!document.querySelector('[data-r]'))closeM()});
@@ -806,7 +846,7 @@ function donut(parts){const tot=parts.reduce((a,p)=>a+p.v,0);if(!tot)return'<p c
 function vDay(aid,opts){const a=ath(aid);if(DD.ath!==aid||!DD.obj&&DD.sid||(DD.obj&&DD.obj.date!==DD.date))ddLoad(aid,DD.sid);if(!DD.obj&&!DD.sid&&sessOf(aid,DD.date,DD.date).length&&!DD.dirty)ddLoad(aid);
   const o=DD.obj,L=sessOf(aid,DD.date,DD.date),wd=P(DD.date).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
   const head=`<div class="hd"><div><h1>Calendario</h1><p style="text-transform:capitalize">${wd}${DD.dirty?' · <b style="color:var(--acc)">sin guardar</b>':''}</p></div>
-   <div class="row"><select data-f="calTarget" aria-label="Atleta o equipo">${opts}</select><div class="seg"><button class="on">Día</button><button data-a="calMode" data-m="semana">Semana</button></div>
+   <div class="row"><select data-f="calTarget" aria-label="Atleta o equipo">${opts}</select><div class="seg"><button class="on">Día</button><button data-a="calMode" data-m="semana">Semana</button><button data-a="calMode" data-m="mes">Mes</button></div>
    <button class="btn" data-a="ddDay" data-n="-1" aria-label="Día anterior">‹</button><button class="btn" data-a="ddDay" data-n="0">Hoy</button><button class="btn" data-a="ddDay" data-n="1" aria-label="Día siguiente">›</button></div></div>`;
   /* izquierda */
   let left;
@@ -851,7 +891,7 @@ function ddNewItem(e){const it=newItem();it.name=e.name;it.exId=e.id;return it}
 function ddEnsure(){if(!DD.obj){DD.obj={ath:DD.ath,date:DD.date,name:'Sesión',status:'pend',sections:[{name:'Bloque 1',items:[]}],rpe:'',min:'',note:''};DD.sid=null}if(!DD.obj.sections.length)DD.obj.sections.push({name:'Bloque 1',items:[]});DD.target=Math.min(DD.target,DD.obj.sections.length-1)}
 async function ddConfirmLeave(){if(!DD.dirty)return true;return ask('Tenés cambios sin guardar en esta sesión. ¿Descartarlos?','Descartar')}
 Object.assign(A,{
- calMode:async e=>{if(e.dataset.m!=='dia'&&!(await ddConfirmLeave()))return;ui.cal.mode=e.dataset.m;if(ui.cal.mode==='dia'){DD.obj=null;DD.sid=null;DD.ath=null}else ui.cal.week=mon(DD.date);render()},
+ calMode:async e=>{const m=e.dataset.m,isA=ui.cal.target.startsWith('a:');if(m===ui.cal.mode)return;if(isA&&ui.cal.mode==='dia'){if(!(await ddConfirmLeave()))return;ui.cal.ad=DD.date;DD.dirty=false}ui.cal.mode=m;if(m==='dia'&&isA){DD.obj=null;DD.sid=null;DD.ath=null;DD.date=mon(today)===mon(ui.cal.ad)?today:ui.cal.ad}render()},
  ddGo:async e=>{ui.cal.mode='dia';DD.date=e.dataset.d;DD.ath=null;DD.sid=e.dataset.id||null;render()},
  ddDay:async e=>{if(!(await ddConfirmLeave()))return;const n=+e.dataset.n;DD.date=n?add(DD.date,n):today;DD.ath=null;DD.sid=null;DD.obj=null;render()},
  ddPick:async e=>{if(!(await ddConfirmLeave()))return;ddLoad(DD.ath,e.dataset.id);render()},
